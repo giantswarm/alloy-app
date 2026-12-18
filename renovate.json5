@@ -5,4 +5,30 @@
     // Go specific config - https://github.com/giantswarm/renovate-presets/blob/main/lang-go.json5
     "github>giantswarm/renovate-presets:lang-go.json5",
   ],
+  "customManagers": [
+    {
+      // The PodLogs CRD in helm/alloy-podlogs-crds/templates/ is a copy of the one that
+      // grafana/alloy ships in its Helm chart. `appVersion` in that chart's Chart.yaml
+      // records the Alloy release the copy was taken from, so a newer grafana/alloy
+      // release is a PR that bumps it.
+      "customType": "regex",
+      "managerFilePatterns": ["/^helm/alloy-podlogs-crds/Chart\\.yaml$/"],
+      "matchStrings": ["appVersion: (?<currentValue>v\\S+)"],
+      "depNameTemplate": "grafana/alloy",
+      "datasourceTemplate": "github-releases",
+    },
+  ],
+  "packageRules": [
+    {
+      "description": "Alloy release that the PodLogs CRD is copied from: the PR only bumps appVersion, so it says what is left to do.",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["helm/alloy-podlogs-crds/Chart.yaml"],
+      "commitMessageTopic": "Alloy PodLogs CRD source",
+      // The shared preset automerges patch updates; this PR needs a manual CRD copy first.
+      "automerge": false,
+      "prBodyNotes": [
+        "This only bumps `appVersion` of `alloy-podlogs-crds`. Before merging, copy the PodLogs CRD of this Alloy release from `operations/helm/charts/alloy/charts/crds/crds/monitoring.grafana.com_podlogs.yaml` in grafana/alloy into `helm/alloy-podlogs-crds/templates/podlogs-crd.yaml`, keeping the Giant Swarm annotations and labels. If the CRD is unchanged, merge this PR as is, so `appVersion` records the release you checked.",
+      ],
+    },
+  ],
 }
