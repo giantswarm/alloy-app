@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Open a Renovate pull request when a new Alloy release is out, so the PodLogs CRD copy in `alloy-podlogs-crds` is brought up to date.
+
 ## [0.25.1] - 2026-11-26
 
 ### Added
